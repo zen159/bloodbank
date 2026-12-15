@@ -1,0 +1,253 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Your Dashboard · Blood Bank</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <style>
+    body {
+      background-color: #121212;
+      color: #fff;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    .outer-wrapper {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 40px 20px;
+    }
+    .dashboard-box {
+      width: 100%;
+      max-width: 1400px;
+      background-color: rgba(255, 255, 255, 0.05);
+      border-radius: 16px;
+      padding: 40px;
+      box-shadow: 0 0 20px rgba(255, 255, 255, 0.1);
+      border: 2px solid #444;
+    }
+    h2 {
+      font-weight: bold;
+      text-transform: uppercase;
+      color: #fff;
+      text-align: center;
+      margin-bottom: 40px;
+    }
+    .section-box {
+      background-color: rgba(255, 255, 255, 0.03);
+      border-radius: 12px;
+      padding: 20px;
+      overflow-x: auto;
+    }
+    .donation-box {
+      border: 2px solid #dc3545;
+      box-shadow: 0 0 12px rgba(220, 53, 69, 0.4);
+    }
+    .request-box {
+      border: 2px solid #ffc107;
+      box-shadow: 0 0 12px rgba(255, 193, 7, 0.4);
+    }
+    table th, table td {
+      white-space: nowrap;
+      padding: 10px 16px;
+      font-size: 0.95rem;
+    }
+    table th {
+      font-weight: 600;
+    }
+    .profile-card {
+      background-color: rgba(255, 255, 255, 0.04);
+      border: 2px solid #17a2b8;
+      border-radius: 12px;
+      padding: 20px 30px;
+      margin-bottom: 40px;
+      color: #fff;
+      box-shadow: 0 0 12px rgba(23, 162, 184, 0.4);
+    }
+    .profile-card h4 {
+      color: #17a2b8;
+      margin-bottom: 20px;
+    }
+    .profile-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 10px 20px;
+    }
+    footer {
+      background-color: #111;
+      padding: 15px 10px;
+      text-align: center;
+      color: #ccc;
+      font-size: 0.95rem;
+    }
+    footer span { color: #ff4d6d; }
+    footer a { color: #ff4d6d; text-decoration: none; }
+  </style>
+</head>
+<body>
+
+<!-- 🔺 Navbar -->
+<nav class="navbar bg-dark border-bottom border-light justify-content-center py-3 position-relative">
+  <a href="{% url 'user_dashboard' %}" class="navbar-brand mb-0 h1 text-light text-decoration-none" style="font-family: 'Segoe UI', sans-serif; font-size: 2rem;">
+    BLOOD BANK MANAGEMENT
+  </a>
+
+<!-- 👤 Profile + Logout Buttons -->
+<div class="position-absolute end-0 pe-4 d-flex align-items-center">
+  <a href="{% url 'profile' %}" class="btn btn-outline-light btn-sm me-2">Profile</a>
+  <form method="post" action="{% url 'logout' %}" style="display: inline;">
+    {% csrf_token %}
+    <button type="submit" class="btn btn-outline-danger btn-sm">Logout</button>
+  </form>
+</div>
+</nav>
+
+<!-- 📦 Outer Wrapper -->
+<div class="outer-wrapper">
+  <div class="dashboard-box">
+
+    <!-- 👤 Dashboard Title -->
+    <h2>YOUR DASHBOARD</h2>
+
+<!-- 👤 Profile Section -->
+<div class="mb-4 p-4 rounded bg-secondary bg-opacity-10 text-light border border-light shadow-sm">
+  <h4 class="mb-3">Your Profile</h4>
+  <div class="row g-3">
+    <div class="col-md-6">
+      <strong>Full Name:</strong> {{ profile.full_name }}
+    </div>
+    <div class="col-md-6">
+      <strong>Username:</strong> {{ user.username }}
+    </div>
+    <div class="col-md-6">
+      <strong>Email:</strong> <span class="text-break">{{ user.email }}</span>
+    </div>
+    <div class="col-md-6">
+      <strong>Phone:</strong> {{ profile.phone_number }}
+    </div>
+    <div class="col-md-6">
+      <strong>Blood Group:</strong> {{ profile.blood_group }}
+    </div>
+    <div class="col-md-6">
+      <strong>Date of Birth:</strong> {{ profile.date_of_birth }}
+    </div>
+    <div class="col-md-6">
+      <strong>Location:</strong> {{ profile.city }}, {{ profile.state }} - {{ profile.pincode }}
+    </div>
+    <div class="col-md-6">
+      <strong>Share Health Info:</strong> {{ profile.share_health_info|yesno:"Yes,No" }}
+    </div>
+    {% if profile.existing_conditions %}
+    <div class="col-md-6">
+      <strong>Existing Conditions:</strong> {{ profile.existing_conditions }}
+    </div>
+    {% endif %}
+    {% if profile.ongoing_medication %}
+    <div class="col-md-6">
+      <strong>Ongoing Medication:</strong> {{ profile.ongoing_medication }}
+    </div>
+    {% endif %}
+  </div>
+</div>
+
+    <!-- 🔘 Action Buttons + Tables -->
+    <div class="row g-4">
+      <!-- 🩸 Donations -->
+      <div class="col-md-6">
+        <div class="section-box donation-box">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <h4 class="text-danger mb-0">Your Donations</h4>
+            <a href="{% url 'register_donor' %}" class="btn btn-danger btn-sm">Donate Blood</a>
+          </div>
+          <table class="table table-bordered text-center table-dark table-striped mb-0">
+            <thead>
+              <tr>
+                <th>Donor</th>
+                <th>Date</th>
+                <th>Location</th>
+                <th>Units</th>
+                <th>Available</th>
+                <th>Notes</th>
+                <th>Verified</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for d in donations %}
+              <tr>
+                <td>{{ d.user.get_full_name|default:d.user.username }}</td>
+                <td>{{ d.donation_date|date:"F j, Y" }}</td>
+                <td>{{ d.location }}</td>
+                <td>{{ d.units_donated }}</td>
+                <td>{{ d.available|yesno:"✅,❌" }}</td>
+                <td>{{ d.notes|default:"—" }}</td>
+                <td>{{ d.verified|yesno:"✅,❌" }}</td>
+              </tr>
+              {% empty %}
+              <tr><td colspan="7" class="text-muted">No donations yet</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- 🚨 Requests -->
+      <div class="col-md-6">
+        <div class="section-box request-box">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <h4 class="text-warning mb-0">Your Requests</h4>
+            <a href="{% url 'request_blood' %}" class="btn btn-warning btn-sm text-dark">Request Blood</a>
+          </div>
+          <table class="table table-bordered text-center table-dark table-striped mb-0">
+            <thead>
+              <tr>
+                <th>Patient</th>
+                <th>Age</th>
+                <th>Blood</th>
+                <th>Location</th>
+                <th>Quantity</th>
+                <th>Request Date</th>
+                <th>Verified</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for r in requests %}
+              <tr>
+                <td>{{ r.patient_name }}</td>
+                <td>{{ r.age }}</td>
+                <td>{{ r.blood_type }}</td>
+                <td>{{ r.location }}</td>
+                <td>{{ r.quantity_needed }} mL</td>
+                <td>{{ r.requested_date|date:"F j, Y" }}</td>
+                <td>{{ r.verified|yesno:"✅,❌" }}</td>
+              </tr>
+              {% empty %}
+              <tr><td colspan="7" class="text-muted">No requests yet</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+
+
+<!-- 📋 Email Copy Script -->
+<script>
+  function copyEmail() {
+    const email = "jacksondino00@gmail.com";
+    navigator.clipboard.writeText(email).then(() => {
+      alert("Email copied to clipboard! 📋");
+    }, () => {
+      alert("Failed to copy email.");
+    });
+  }
+</script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
